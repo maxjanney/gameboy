@@ -78,6 +78,10 @@ int gb_load_rom(GameBoy *gb, const char *path) {
 
     CartridgeType *cart_ty = &cartridge_types[gb->rom[0x0147]];
     gb->mbc_ty = cart_ty->mbc_ty;
+    if (cart_ty->has_ram) {
+        static size_t ram_sizes[] = {0, 0x800, 0x2000, 0x8000, 0x20000, 0x10000};
+        gb->eram_len = ram_sizes[gb->rom[0x149]];
+    }
 
     fclose(f);
     return 0;
@@ -111,7 +115,7 @@ internal u8 gb_read_vram(GameBoy *gb, u16 addr) {
 internal u8 gb_read_eram(GameBoy *gb, u16 addr) {
     if (!gb->ram_enable) return 0xff;
     size_t eff_addr = (addr & 0x1fff) + gb->mbc1.ram_bank * 0x2000;
-    return gb->eram[eff_addr & (0x20000 - 1)];
+    return gb->eram[eff_addr & (gb->eram_len - 1)];
 }
 
 internal u8 gb_read_wram(GameBoy *gb, u16 addr) {
