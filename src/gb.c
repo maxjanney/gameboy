@@ -177,7 +177,9 @@ internal void gb_write_vram(GameBoy *gb, u16 addr, u8 val) {
 }
 
 internal void gb_write_eram(GameBoy *gb, u16 addr, u8 val) {
-    gb->eram[addr & 0x1fff] = val;
+    if (!gb->ram_enable) return;
+    size_t eff_addr = (addr & 0x1fff) + gb->mbc1.ram_bank * 0x2000;
+    gb->eram[eff_addr] = val;
 }
 
 internal void gb_write_wram(GameBoy *gb, u16 addr, u8 val) {
