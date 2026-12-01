@@ -90,7 +90,7 @@ void gb_free(GameBoy *gb) {
 }
 
 internal u8 gb_read_rom(GameBoy *gb, u16 addr) {
-    return gb->rom[addr & 0x7fff];
+    return gb->rom[addr & 0x3fff];
 }
 
 internal u8 gb_mbc_read_rom(GameBoy *gb, u16 addr) {
