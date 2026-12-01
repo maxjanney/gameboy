@@ -51,6 +51,8 @@ struct GameBoy {
         } mbc1;
     };
     size_t rom_bank;
+    size_t lower_rom_bank;
+    size_t ram_bank;
     bool32 ram_enable;
 
     u8 vram[0x2000];

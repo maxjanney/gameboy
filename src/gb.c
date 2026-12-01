@@ -100,7 +100,8 @@ void gb_free(GameBoy *gb) {
 }
 
 internal u8 gb_read_rom(GameBoy *gb, u16 addr) {
-    return gb->rom[addr & 0x3fff];
+    size_t eff_addr = (addr & 0x3fff) + gb->lower_rom_bank * 0x4000;
+    return gb->rom[eff_addr & (gb->rom_len - 1)];
 }
 
 internal u8 gb_mbc_read_rom(GameBoy *gb, u16 addr) {
@@ -114,7 +115,7 @@ internal u8 gb_read_vram(GameBoy *gb, u16 addr) {
 
 internal u8 gb_read_eram(GameBoy *gb, u16 addr) {
     if (!gb->ram_enable) return 0xff;
-    size_t eff_addr = (addr & 0x1fff) + gb->mbc1.ram_bank * 0x2000;
+    size_t eff_addr = (addr & 0x1fff) + gb->ram_bank * 0x2000;
     return gb->eram[eff_addr & (gb->eram_len - 1)];
 }
 
@@ -172,10 +173,14 @@ internal void gb_mbc_write_rom(GameBoy *gb, u16 addr, u8 val) {
         case 3: gb->mbc1.mode = val; break;                 // 6000-7fff
         }
 
-        // todo: banking mode
-        // when it is 0 or 1 - the 2 ram_bank bits apply
-        //     - 0: 0000-3fff is bank 0 and a000-bfff is locked at 0
-        //     - 1: allow for bank switching.
+        if (gb->mbc1.mode == 0) {
+            gb->ram_bank = 0;
+            gb->lower_rom_bank = 0;
+        } else {
+            gb->ram_bank = gb->mbc1.ram_bank;
+            gb->lower_rom_bank = gb->mbc1.ram_bank << 5;
+        }
+
         gb->rom_bank = ((gb->mbc1.ram_bank) << 5) | (gb->mbc1.rom_bank);
         if ((gb->rom_bank & 0x1f) == 0) gb->rom_bank += 1;
     }
