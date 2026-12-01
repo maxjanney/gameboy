@@ -57,9 +57,15 @@ int gb_load_rom(GameBoy *gb, const char *path) {
     if (!f) return 1;
 
     fseek(f, 0, SEEK_END);
-    // todo: round up to next bank size and then next power of 2
-    long n = ftell(f);
+    size_t n = ftell(f);
     fseek(f, 0, SEEK_SET);
+
+    // round up to next bank size and power of two
+    n = (n + 0x3fff) & ~0x3fff;
+    size_t power = 1;
+    while (power < n)
+        power <<= 1;
+    n = power;
     if (n < 0x8000) n = 0x8000;
 
     free(gb->rom);
@@ -105,7 +111,7 @@ internal u8 gb_read_vram(GameBoy *gb, u16 addr) {
 internal u8 gb_read_eram(GameBoy *gb, u16 addr) {
     if (!gb->ram_enable) return 0xff;
     size_t eff_addr = (addr & 0x1fff) + gb->mbc1.ram_bank * 0x2000;
-    return gb->eram[eff_addr & (gb->eram_len - 1)];
+    return gb->eram[eff_addr & (0x20000 - 1)];
 }
 
 internal u8 gb_read_wram(GameBoy *gb, u16 addr) {
