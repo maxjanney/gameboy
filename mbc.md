@@ -35,3 +35,16 @@ In both modes, the 2 bits from RAM Bank No apply to ROM bank no.
 ROM Bank No - 2000-3fff (write only). 5-bit register. When writing the value, we can set it to 1 if its 0.
 When inspecting this value, we must take the 5 bits + use upper 2 bits from ram bank no register. We must also do the masking, but I think to
 make mbc reads easier, we can set the rom bank number on a field in the gb.
+
+# MBC3
+
+Supports up to 2MB ROM and 32 KB RAM. Also includes a Real Time Clock (RTC). The RTC runs at 32.768 kHz.
+
+## Registers
+
+Writing to 0000-1fff: a value of 0a will enable reading and writing to external RAM and RTC registers. A value of 0 will disable either.
+
+Writing to 2000-3fff: The whole 7 bits of the value (ROM bank no) are directly written to this address. We just zero out the msb from the value we're writing. Writing a 
+value of 0 will select bank 1. 
+
+Writing to 4000-5fff: controls what is mapped into a000-bfff. 0-7 is the ram bank, 8-c is the corresponding rtc register.
